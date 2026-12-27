@@ -22,7 +22,7 @@
     .s4{top:8px;right:34%;font-size:18px}
     .s5{bottom:6px;right:12px;font-size:22px}
     #hc{position:relative;width:100vw;height:100vh;z-index:5}
-    .w{position:absolute;left:50%;top:50%;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.5);transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .8s ease,color .6s ease,text-shadow .6s ease;user-select:none}
+    .w{position:absolute;left:50%;top:50%;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity 1.3s ease,color .8s ease,text-shadow .8s ease;user-select:none}
     .w.c1{color:#ff2424;text-shadow:0 0 4px rgba(255,30,30,.55)}
     .w.c2{color:#9e0b0b;text-shadow:0 0 3px rgba(150,10,10,.35)}
     .w.glow{color:#ffffff !important;text-shadow:0 0 8px #ffffff,0 0 16px #ff4d4d !important}
@@ -122,28 +122,28 @@
         const el=document.createElement("div");
         el.className="w "+d.c;
         el.textContent=d.txt;
+        el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px))`;
         hc.appendChild(el);
         allEls.push(el);
         setTimeout(()=>{
           el.style.opacity="1";
-          el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px)) scale(1)`;
-        },i*22);
+        },250+i*28);
       });
 
-      const borderEnd=borderItems.length*22+350;
+      const borderEnd=250+borderItems.length*28+500;
       innerItems.forEach((d,i)=>{
         const el=document.createElement("div");
         el.className="w "+d.c;
         el.textContent=d.txt;
+        el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px))`;
         hc.appendChild(el);
         allEls.push(el);
         setTimeout(()=>{
           el.style.opacity="1";
-          el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px)) scale(1)`;
-        },borderEnd+i*18);
+        },borderEnd+i*24);
       });
 
-      const totalEnd=borderEnd+innerItems.length*18+800;
+      const totalEnd=borderEnd+innerItems.length*24+1000;
       setTimeout(()=>{
         setInterval(()=>{
           const n=2+Math.floor(Math.random()*3);
@@ -151,7 +151,7 @@
             const target=allEls[Math.floor(Math.random()*allEls.length)];
             if(!target||target.classList.contains("glow"))continue;
             target.classList.add("glow");
-            setTimeout(()=>target.classList.remove("glow"),700+Math.random()*600);
+            setTimeout(()=>target.classList.remove("glow"),800+Math.random()*600);
           }
         },450);
       },totalEnd);
