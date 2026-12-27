@@ -4,16 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Тайное послание</title>
-  <script src="https://telegram.org"></script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{background:#000;overflow:hidden;height:100vh;width:100vw;display:flex;justify-content:center;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    #c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .6s ease}
-    #c.off{opacity:0}
-    #env{position:fixed;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;z-index:20;transition:opacity .7s ease,visibility .7s ease}
+    #env{position:fixed;inset:0;background:#000;display:flex;justify-content:center;align-items:center;z-index:20;transition:opacity .7s ease,visibility .7s ease}
     #env.hide{opacity:0;visibility:hidden;pointer-events:none}
-    .top-txt{font-size:21px;font-weight:500;color:#fff;text-align:center;padding:0 20px;text-shadow:0 0 10px rgba(255,255,255,.5);user-select:none}
-    .btn{background:none;border:none;outline:none;padding:12px 24px;font-size:18px;font-weight:600;color:#fff;text-shadow:0 0 12px rgba(255,140,0,.95),0 0 24px rgba(57,255,20,.8);cursor:pointer;letter-spacing:.5px;touch-action:manipulation}
+    .top-txt{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:20px;font-weight:400;color:#fff;white-space:nowrap;letter-spacing:1px;opacity:.9;user-select:none}
+    .btn{position:relative;background:none;border:none;outline:none;padding:18px 24px;font-family:'Cormorant SC',serif;font-size:23px;font-weight:700;color:#fff;cursor:pointer;letter-spacing:2px;text-transform:uppercase;touch-action:manipulation;text-shadow:0 0 12px rgba(255,255,255,.45);transition:transform .2s ease}
+    .btn:active{transform:scale(.95)}
+    .star{position:absolute;color:#fff;pointer-events:none;font-family:sans-serif;font-weight:300;text-shadow:0 0 6px #fff;line-height:1}
+    .s1{top:6px;left:12px;font-size:22px}
+    .s2{top:10px;left:42%;font-size:15px}
+    .s3{bottom:8px;left:28%;font-size:16px}
+    .s4{top:8px;right:34%;font-size:18px}
+    .s5{bottom:6px;right:12px;font-size:22px}
     #hc{position:relative;width:100vw;height:100vh;z-index:5}
     .w{position:absolute;left:50%;top:50%;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.5);transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .8s ease,color .6s ease,text-shadow .6s ease;user-select:none}
     .w.c1{color:#ff2424;text-shadow:0 0 4px rgba(255,30,30,.55)}
@@ -22,74 +29,26 @@
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
   <div id="env">
-    <div class="top-txt">маку, принц, это тибе🤍</div>
-    <button class="btn" id="btn" onclick="openMsg()">Открыть послание</button>
+    <div class="top-txt">для маку</div>
+    <button class="btn" id="btn" onclick="openMsg()">
+      <span class="star s1">✦</span>
+      <span class="star s2">✦</span>
+      <span class="star s3">✦</span>
+      <span class="star s4">✦</span>
+      <span class="star s5">✦</span>
+      ОТКРЫТЬ ПОСЛАНИЕ
+    </button>
   </div>
   <div id="hc"></div>
   <script>
-    if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
     const list=["Прости меня","I'm sorry","Forgive me","Lo siento","Perdóname","Je suis désolé","Pardonne-moi","Es tut mir leid","Verzeih mir","Mi dispiace","Perdonami","Desculpa","Perdoa-me","ごめんなさい","許してください","미안해","용서해줘","对不起","原谅我","آسف","سامحني","Özür dilerim","Affet beni","Przepraszam","Wybacz mi","Вибач мене","Прабач мне","Promiň","Odpusť mi","Sajnálom","Bocsáss meg","Îmi pare rău","Iartă-mă","Съжалявам","Прости ми","Oprosti mi","Izvini","Žao mi je","Atvaino","Piedod man","Atsiprašau","Atleisk man","Vabandust","Anna andeks","Anteeksi","Anna anteeksi","Förlåt mig","Jag är ledsen","Unnskyld","Tilgi meg","Undskyld","Tilgiv mig","Het spijt me","Vergeef me","Συγγνώμη","Συγχώρεσέ με","סליחה","תסלח לי","माफ़ करना","मुझे माफ़ कर दो","দুঃখিত","আমাকে ক্ষমা করো","ขอโทษนะ","ยกโทษให้ฉันนะ","Xin lỗi","Tha thứ cho anh","Maafkan aku","Maaf","Patawad","Pasensya na","Kechirasiz","Meni kechir","Кешір мені","Кечир мени","მაპატიე","Կներես","Ներիր ինձ","Bağışla məni","Бубахш маро","Bagyşla meni","Уучлаарай","मलाई माफ गर","සමාවෙන්න","တောင်းပန်ပါတယ်","សុំទោស","ຂໍໂທດ","Ngiyaxolisa","Ndixolele","Samahani","Nisamehe","Mi dispiace tanto","Scusami","Perdón","Disculpa","Pardon","Entschuldigung","Sorry","My bad","I apologize"];
-    const c=document.getElementById("c"),ctx=c.getContext("2d");
-    let W=c.width=innerWidth,H=c.height=innerHeight;
-    onresize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
-    const pts=[],sws=[],fls=[];
-    const orangeCols=["#fff380","#ffae00","#ff6600","#ff3300"];
-    const greenCols=["#ccff90","#76ff03","#00e676","#00c853"];
-    let sparksActive=true;
-    function boom(x,y,k=1){
-      if(!sparksActive)return;
-      const isGreen=Math.random()<0.45;
-      const cols=isGreen?greenCols:orangeCols;
-      fls.push({x,y,r:12*k,m:75*k,a:.8,g:isGreen});
-      sws.push({x,y,r:4,m:100*k,a:.6,w:2.5*k,g:isGreen});
-      for(let i=0;i<32*k;i++){
-        const ang=Math.random()*Math.PI*2,sp=(Math.random()*6.5+2.5)*k;
-        pts.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,a:1,d:Math.random()*.025+.018,col:cols[Math.floor(Math.random()*cols.length)],s:Math.random()*2.2+1.2,tr:[]});
-      }
-    }
-    function loop(){
-      if(!sparksActive)return;
-      ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(0,0,W,H);
-      ctx.globalCompositeOperation="lighter";
-      for(let i=fls.length-1;i>=0;i--){
-        const f=fls[i],g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);
-        g.addColorStop(0,`rgba(255,255,240,${f.a})`);
-        g.addColorStop(.4,f.g?`rgba(50,255,80,${f.a*.7})`:`rgba(255,130,0,${f.a*.7})`);
-        g.addColorStop(1,"rgba(0,0,0,0)");
-        ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
-        f.r+=(f.m-f.r)*.24;f.a-=.075;if(f.a<=0)fls.splice(i,1);
-      }
-      for(let i=sws.length-1;i>=0;i--){
-        const s=sws[i];
-        ctx.strokeStyle=s.g?`rgba(100,255,120,${s.a})`:`rgba(255,170,50,${s.a})`;
-        ctx.lineWidth=s.w;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.stroke();
-        s.r+=(s.m-s.r)*.15;s.a-=.035;s.w*=.95;if(s.a<=0)sws.splice(i,1);
-      }
-      for(let i=pts.length-1;i>=0;i--){
-        const p=pts[i];p.tr.push({x:p.x,y:p.y});if(p.tr.length>4)p.tr.shift();
-        p.vx*=.92;p.vy=p.vy*.92+.07;p.x+=p.vx;p.y+=p.vy;p.a-=p.d;
-        if(p.tr.length>1){
-          ctx.strokeStyle=p.col;ctx.globalAlpha=Math.max(0,p.a);ctx.lineWidth=p.s;ctx.lineCap="round";
-          ctx.beginPath();ctx.moveTo(p.tr[0].x,p.tr[0].y);
-          for(let j=1;j<p.tr.length;j++)ctx.lineTo(p.tr[j].x,p.tr[j].y);
-          ctx.stroke();
-        }
-        if(p.a<=0)pts.splice(i,1);
-      }
-      ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";requestAnimationFrame(loop);
-    }
-    loop();
-    const sparkTimer=setInterval(()=>boom(Math.random()*W,Math.random()*H,.75+Math.random()*.5),520);
-    document.addEventListener("pointerdown",e=>boom(e.clientX,e.clientY,1.2));
+    let W=innerWidth,H=innerHeight;
+    onresize=()=>{W=innerWidth;H=innerHeight};
 
     let opened=false;
     function openMsg(){
       if(opened)return;opened=true;
-      sparksActive=false;
-      clearInterval(sparkTimer);
-      c.classList.add("off");
       document.getElementById("env").classList.add("hide");
 
       const hc=document.getElementById("hc");
