@@ -7,32 +7,39 @@
   <script src="https://telegram.org"></script>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
-    body{background:#050101;overflow:hidden;height:100vh;width:100vw;display:flex;justify-content:center;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    #c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-    #env{position:fixed;inset:0;background:transparent;display:flex;justify-content:center;align-items:center;z-index:20;transition:opacity .7s ease,visibility .7s ease}
+    body{background:#000;overflow:hidden;height:100vh;width:100vw;display:flex;justify-content:center;align-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    #c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .6s ease}
+    #c.off{opacity:0}
+    #env{position:fixed;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:28px;z-index:20;transition:opacity .7s ease,visibility .7s ease}
     #env.hide{opacity:0;visibility:hidden;pointer-events:none}
-    .btn{background:none;border:none;outline:none;padding:16px 24px;font-size:20px;font-weight:600;color:#fff;text-shadow:0 0 12px rgba(255,140,0,.9),0 0 24px rgba(57,255,20,.7);cursor:pointer;letter-spacing:.5px;touch-action:manipulation}
+    .top-txt{font-size:21px;font-weight:500;color:#fff;text-align:center;padding:0 20px;text-shadow:0 0 10px rgba(255,255,255,.5);user-select:none}
+    .btn{background:none;border:none;outline:none;padding:12px 24px;font-size:18px;font-weight:600;color:#fff;text-shadow:0 0 12px rgba(255,140,0,.95),0 0 24px rgba(57,255,20,.8);cursor:pointer;letter-spacing:.5px;touch-action:manipulation}
     #hc{position:relative;width:100vw;height:100vh;z-index:5}
-    .w{position:absolute;left:50%;top:50%;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.4);transition:transform 1.1s cubic-bezier(.22,1,.36,1),opacity .9s ease,color .7s ease,text-shadow .7s ease;user-select:none}
-    .w.c1{color:#ff2424;text-shadow:0 0 5px rgba(255,30,30,.6)}
-    .w.c2{color:#9e0b0b;text-shadow:0 0 3px rgba(150,10,10,.4)}
+    .w{position:absolute;left:50%;top:50%;font-size:8.5px;font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(.5);transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .8s ease,color .6s ease,text-shadow .6s ease;user-select:none}
+    .w.c1{color:#ff2424;text-shadow:0 0 4px rgba(255,30,30,.55)}
+    .w.c2{color:#9e0b0b;text-shadow:0 0 3px rgba(150,10,10,.35)}
     .w.glow{color:#ffffff !important;text-shadow:0 0 8px #ffffff,0 0 16px #ff4d4d !important}
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
-  <div id="env"><button class="btn" id="btn" onclick="openMsg()">Открыть послание</button></div>
+  <div id="env">
+    <div class="top-txt">маку, принц, это тибе🤍</div>
+    <button class="btn" id="btn" onclick="openMsg()">Открыть послание</button>
+  </div>
   <div id="hc"></div>
   <script>
     if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
-    const list=["Прости меня","I'm sorry","Forgive me","Lo siento","Perdóname","Je suis désolé","Pardonne-moi","Es tut mir leid","Verzeih mir","Mi dispiace","Perdonami","Desculpa","Perdoa-me","ごめんなさい","許してください","미안해","용서해줘","对不起","原谅我","آسف","سامحني","Özür dilerim","Affet beni","Przepraszam","Wybacz mi","Вибач мене","Прабач мне","Promiň","Odpusť mi","Sajnálom","Bocsáss meg","Îmi pare rău","Iartă-mă","Съжалявам","Прости ми","Oprosti mi","Izvini","Žao mi je","Atvaino","Piedod man","Atsiprašau","Atleisk man","Vabandust","Anna andeks","Anteeksi","Anna anteeksi","Förlåt mig","Jag är ledsen","Unnskyld","Tilgi meg","Undskyld","Tilgiv mig","Het spijt me","Vergeef me","Συγγνώμη","Συγχώρεσέ με","סליחה","תסלח לי","माफ़ करना","मुझे माफ़ कर दो","দুঃখিত","আমাকে ক্ষমা করো","ขอโทษนะ","ยกโทษให้ฉันนะ","Xin lỗi","Tha thứ cho anh","Maafkan aku","Maaf","Patawad","Pasensya na","Kechirasiz","Meni kechir","Кешір мені","Кечир мени","მაპატიე","Կներես","Ներիր ինձ","Bağışla məni","Бубахш маро","Bagyşla meni","Уучлаарай","मलाई माफ गर","සමාවෙන්න","တောင်းပန်ပါတယ်","សុំទោស","ຂໍໂທດ","Ngiyaxolisa","Ndixolele","Samahani","Nisamehe","Mi dispiace tanto","Scusami","Perdón","Disculpa","Pardon","Entschuldigung","Sorry","My bad","I apologize","Прости"];
+    const list=["Прости меня","I'm sorry","Forgive me","Lo siento","Perdóname","Je suis désolé","Pardonne-moi","Es tut mir leid","Verzeih mir","Mi dispiace","Perdonami","Desculpa","Perdoa-me","ごめんなさい","許してください","미안해","용서해줘","对不起","原谅我","آسف","سامحني","Özür dilerim","Affet beni","Przepraszam","Wybacz mi","Вибач мене","Прабач мне","Promiň","Odpusť mi","Sajnálom","Bocsáss meg","Îmi pare rău","Iartă-mă","Съжалявам","Прости ми","Oprosti mi","Izvini","Žao mi je","Atvaino","Piedod man","Atsiprašau","Atleisk man","Vabandust","Anna andeks","Anteeksi","Anna anteeksi","Förlåt mig","Jag är ledsen","Unnskyld","Tilgi meg","Undskyld","Tilgiv mig","Het spijt me","Vergeef me","Συγγνώμη","Συγχώρεσέ με","סליחה","תסלח לי","माफ़ करना","मुझे माफ़ कर दो","দুঃখিত","আমাকে ক্ষমা করো","ขอโทษนะ","ยกโทษให้ฉันนะ","Xin lỗi","Tha thứ cho anh","Maafkan aku","Maaf","Patawad","Pasensya na","Kechirasiz","Meni kechir","Кешір мені","Кечир мени","მაპატიე","Կներես","Ներիր ինձ","Bağışla məni","Бубахш маро","Bagyşla meni","Уучлаарай","मलाई माफ गर","සමාවෙන්න","တောင်းပန်ပါတယ်","សុំទោស","ຂໍໂທດ","Ngiyaxolisa","Ndixolele","Samahani","Nisamehe","Mi dispiace tanto","Scusami","Perdón","Disculpa","Pardon","Entschuldigung","Sorry","My bad","I apologize"];
     const c=document.getElementById("c"),ctx=c.getContext("2d");
     let W=c.width=innerWidth,H=c.height=innerHeight;
     onresize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
     const pts=[],sws=[],fls=[];
     const orangeCols=["#fff380","#ffae00","#ff6600","#ff3300"];
     const greenCols=["#ccff90","#76ff03","#00e676","#00c853"];
+    let sparksActive=true;
     function boom(x,y,k=1){
+      if(!sparksActive)return;
       const isGreen=Math.random()<0.45;
       const cols=isGreen?greenCols:orangeCols;
       fls.push({x,y,r:12*k,m:75*k,a:.8,g:isGreen});
@@ -43,7 +50,8 @@
       }
     }
     function loop(){
-      ctx.fillStyle="rgba(5,1,1,.26)";ctx.fillRect(0,0,W,H);
+      if(!sparksActive)return;
+      ctx.fillStyle="rgba(0,0,0,.26)";ctx.fillRect(0,0,W,H);
       ctx.globalCompositeOperation="lighter";
       for(let i=fls.length-1;i>=0;i--){
         const f=fls[i],g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);
@@ -73,82 +81,121 @@
       ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";requestAnimationFrame(loop);
     }
     loop();
-    setInterval(()=>boom(Math.random()*W,Math.random()*H,.7+Math.random()*.5),550);
+    const sparkTimer=setInterval(()=>boom(Math.random()*W,Math.random()*H,.75+Math.random()*.5),520);
     document.addEventListener("pointerdown",e=>boom(e.clientX,e.clientY,1.2));
+
     let opened=false;
     function openMsg(){
       if(opened)return;opened=true;
+      sparksActive=false;
+      clearInterval(sparkTimer);
+      c.classList.add("off");
       document.getElementById("env").classList.add("hide");
-      boom(W/2,H/2,1.6);
+
       const hc=document.getElementById("hc");
-      const allWords=[];
-      const scale=Math.min(W*0.9,H*0.52)/32;
-      const borderCount=44;
-      for(let i=0;i<borderCount;i++){
-        const t=(i/borderCount)*Math.PI*2;
-        const px=16*Math.pow(Math.sin(t),3)*scale;
-        const py=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*scale;
-        const el=document.createElement("div");
-        el.className="w "+(i%2===0?"c1":"c2");
-        el.textContent=list[i%list.length];
-        hc.appendChild(el);
-        allWords.push(el);
-        const delay=i*35;
-        setTimeout(()=>{
-          el.style.opacity="1";
-          el.style.transform=`translate(calc(-50% + ${px}px), calc(-50% + ${py}px)) scale(1)`;
-        },delay);
-      }
-      const borderTime=borderCount*35+400;
-      const rows=12;
-      let fillIdx=0;
-      for(let r=1;r<rows;r++){
-        const ny=0.82-(r/rows)*1.82;
+      const mCanvas=document.createElement("canvas");
+      const mCtx=mCanvas.getContext("2d");
+      mCtx.font='600 8.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+      const heartW=Math.min(W*0.92,380);
+      const heartH=heartW*0.88;
+      const rows=20;
+      const rowH=heartH/rows;
+      const borderItems=[];
+      const innerItems=[];
+      let wordIdx=0;
+
+      for(let r=0;r<rows;r++){
+        const ny=1.18-(r/(rows-1))*2.18;
+        const py=(r-(rows-1)/2)*rowH+heartH*0.04;
         const xs=[];
-        for(let nx=-1.15;nx<=1.15;nx+=0.01){
+        for(let nx=-1.2;nx<=1.2;nx+=0.004){
           const v=Math.pow(nx*nx+ny*ny-1,3)-nx*nx*Math.pow(ny,3);
-          if(v<=-0.06)xs.push(nx);
+          if(v<=0)xs.push(nx);
         }
         if(!xs.length)continue;
-        let segs=[],st=xs[0],pr=xs[0];
+        const segs=[];
+        let st=xs[0],pr=xs[0];
         for(let k=1;k<xs.length;k++){
-          if(xs[k]-pr>0.05){segs.push([st,pr]);st=xs[k]}
+          if(xs[k]-pr>0.04){segs.push([st,pr]);st=xs[k]}
           pr=xs[k];
         }
         segs.push([st,pr]);
-        segs.forEach(([x1,x2])=>{
-          const span=x2-x1;
-          const cols=Math.max(1,Math.floor(span/0.38));
-          for(let cIdx=0;cIdx<cols;cIdx++){
-            const nx=cols===1?(x1+x2)/2:x1+(span*(cIdx+0.5))/cols;
-            const px=nx*(scale*14.5);
-            const py=-ny*(scale*14.5);
-            const el=document.createElement("div");
-            el.className="w "+((fillIdx+r)%2===0?"c1":"c2");
-            el.textContent=list[(borderCount+fillIdx)%list.length];
-            hc.appendChild(el);
-            allWords.push(el);
-            const delay=borderTime+fillIdx*25;
-            setTimeout(()=>{
-              el.style.opacity="1";
-              el.style.transform=`translate(calc(-50% + ${px}px), calc(-50% + ${py}px)) scale(1)`;
-            },delay);
-            fillIdx++;
+
+        segs.forEach(([nx1,nx2])=>{
+          const x1=nx1*(heartW*0.44);
+          const x2=nx2*(heartW*0.44);
+          const availW=x2-x1;
+          if(availW<18)return;
+
+          const rowWords=[];
+          let usedW=0;
+          const gap=6;
+          while(true){
+            const txt=list[wordIdx%list.length];
+            const tw=mCtx.measureText(txt).width;
+            if(usedW+(rowWords.length?gap:0)+tw<=availW){
+              rowWords.push({txt,tw});
+              usedW+=(rowWords.length>1?gap:0)+tw;
+              wordIdx++;
+            }else if(!rowWords.length&&availW>=22){
+              const shortTxt="Sorry";
+              const stw=mCtx.measureText(shortTxt).width;
+              if(stw<=availW+6){rowWords.push({txt:shortTxt,tw:stw});usedW=stw;wordIdx++}
+              break;
+            }else break;
           }
+
+          let curX=x1+(availW-usedW)/2;
+          rowWords.forEach((item,idx)=>{
+            const cx=curX+item.tw/2;
+            curX+=item.tw+gap;
+            const isEdge=(idx===0||idx===rowWords.length-1);
+            const data={txt:item.txt,px:cx,py,c:(r+idx)%2===0?"c1":"c2"};
+            if(isEdge)borderItems.push(data);
+            else innerItems.push(data);
+          });
         });
       }
-      const totalBuildTime=borderTime+fillIdx*25+900;
+
+      const allEls=[];
+      borderItems.forEach((d,i)=>{
+        const el=document.createElement("div");
+        el.className="w "+d.c;
+        el.textContent=d.txt;
+        hc.appendChild(el);
+        allEls.push(el);
+        setTimeout(()=>{
+          el.style.opacity="1";
+          el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px)) scale(1)`;
+        },i*22);
+      });
+
+      const borderEnd=borderItems.length*22+350;
+      innerItems.forEach((d,i)=>{
+        const el=document.createElement("div");
+        el.className="w "+d.c;
+        el.textContent=d.txt;
+        hc.appendChild(el);
+        allEls.push(el);
+        setTimeout(()=>{
+          el.style.opacity="1";
+          el.style.transform=`translate(calc(-50% + ${d.px}px), calc(-50% + ${d.py}px)) scale(1)`;
+        },borderEnd+i*18);
+      });
+
+      const totalEnd=borderEnd+innerItems.length*18+800;
       setTimeout(()=>{
         setInterval(()=>{
-          const count=2+Math.floor(Math.random()*3);
-          for(let k=0;k<count;k++){
-            const target=allWords[Math.floor(Math.random()*allWords.length)];
+          const n=2+Math.floor(Math.random()*3);
+          for(let k=0;k<n;k++){
+            const target=allEls[Math.floor(Math.random()*allEls.length)];
             if(!target||target.classList.contains("glow"))continue;
             target.classList.add("glow");
             setTimeout(()=>target.classList.remove("glow"),700+Math.random()*600);
           }
         },450);
-      },totalBuildTime);
+      },totalEnd);
     }
   </script>
 </body>
