@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тайное послание</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #1f0a00 0%, #090200 100%);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+    }
+
+    /* Канвас для взрывов Бакуго на фоне */
+    #explosion-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Начальный экран */
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 3, 0, 0.92);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #envelope-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .open-btn {
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ff4500, #ff9900);
+      border: 2px solid #ffd000;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 102, 0, 0.7);
+      animation: pulseBtn 1.6s infinite;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(255, 102, 0, 0.7); }
+      50% { transform: scale(1.06); box-shadow: 0 0 45px rgba(255, 170, 0, 1); }
+    }
+
+    #heart-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .phrase {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffb74d;
+      text-shadow: 0 0 8px rgba(255, 87, 34, 0.95), 0 0 14px rgba(255, 193, 7, 0.6);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(0, 0) scale(0.3);
+      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s ease;
+      user-select: none;
+    }
+
+    .center-text {
+      position: absolute;
+      text-align: center;
+      z-index: 6;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 1.5s ease 1.5s;
+      pointer-events: none;
+    }
+
+    .center-text.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .center-text h1 {
+      font-size: 26px;
+      color: #fff;
+      text-shadow: 0 0 15px #ff5500, 0 0 30px #ffaa00;
+      margin-bottom: 6px;
+    }
+
+    .center-text p {
+      font-size: 14px;
+      color: #ffd599;
+      text-shadow: 0 0 8px rgba(255, 100, 0, 0.8);
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.05); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.08); }
+    }
+
+    .beating {
+      animation: heartbeat 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фоновый канвас для искр и взрывов -->
+  <canvas id="explosion-canvas"></canvas>
+
+  <!-- Начальный экран -->
+  <div id="envelope-screen">
+    <button class="open-btn" id="openBtn">💥 Открыть тайное послание</button>
+  </div>
+
+  <!-- Контейнер для сердца -->
+  <div id="heart-container">
+    <div class="center-text" id="centerText">
+      <h1>Прости меня 💥❤️</h1>
+      <p>На 100 языках мира</p>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const apologies = [
+      "Прости меня", "I'm sorry", "Forgive me", "Lo siento", "Perdóname",
+      "Je suis désolé", "Pardonne-moi", "Es tut mir leid", "Verzeih mir", "Mi dispiace",
+      "Perdonami", "Desculpa", "Perdoa-me", "ごめんなさい", "許してください",
+      "미안해", "용서해줘", "对不起", "原谅我", "آسف",
+      "سامحني", "Özür dilerim", "Affet beni", "Przepraszam", "Wybacz mi",
+      "Вибач мене", "Прабач мне", "Promiň", "Odpusť mi", "Sajnálom",
+      "Bocsáss meg", "Îmi pare rău", "Iartă-mă", "Съжалявам", "Прости ми",
+      "Oprosti mi", "Izvini", "Žao mi je", "Atvaino", "Piedod man",
+      "Atsiprašau", "Atleisk man", "Vabandust", "Anna andeks", "Anteeksi",
+      "Anna anteeksi", "Förlåt mig", "Jag är ledsen", "Unnskyld", "Tilgi meg",
+      "Undskyld", "Tilgiv mig", "Het spijt me", "Vergeef me", "Συγγνώμη",
+      "Συγχώρεσέ με", "סליחה", "תסלח לי", "माफ़ करना", "मुझे माफ़ कर दो",
+      "দুঃখিত", "আমাকে ক্ষমা করো", "ขอโทษนะ", "ยกโทษให้ฉันนะ", "Xin lỗi",
+      "Tha thứ cho anh", "Maafkan aku", "Maaf", "Patawad", "Pasensya na",
+      "Kechirasiz", "Meni kechir", "Кешір мені", "Кечир мени", "მაპატიე",
+      "Կներես", "Ներիր ինձ", "Bağışla məni", "Бубахш маро", "Bagyşla meni",
+      "Уучлаарай", "मलाई माफ गर", "සමාවෙන්න", "တောင်းပန်ပါတယ်", "សុំទោស",
+      "ຂໍໂທດ", "Ngiyaxolisa", "Ndixolele", "Samahani", "Nisamehe",
+      "Mi dispiace tanto", "Scusami", "Perdón", "Disculpa", "Pardon",
+      "Entschuldigung", "Sorry", "My bad", "I apologize", "Прости меня ❤️"
+    ];
+
+    const container = document.getElementById("heart-container");
+    const openBtn = document.getElementById("openBtn");
+    const envelopeScreen = document.getElementById("envelope-screen");
+    const centerText = document.getElementById("centerText");
+
+    // --- Логика взрывов и искр Бакуго ---
+    const canvas = document.getElementById("explosion-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    const shockwaves = [];
+    const flashes = [];
+
+    // Цветовая палитра нитроглицериновых взрывов Бакуго
+    const sparkColors = ["#ffffff", "#fff380", "#ffae00", "#ff5500", "#e62e00"];
+
+    function createExplosion(x, y, intensity = 1) {
+      // Вспышка в центре взрыва
+      flashes.push({
+        x, y,
+        radius: 15 * intensity,
+        maxRadius: 90 * intensity,
+        alpha: 0.9
+      });
+
+      // Ударная волна
+      shockwaves.push({
+        x, y,
+        radius: 5,
+        maxRadius: 120 * intensity,
+        alpha: 0.7,
+        lineWidth: 3 * intensity
+      });
+
+      // Резкие длинные искры
+      const count = Math.floor(35 * intensity);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 7 + 3) * intensity;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          drag: 0.92,
+          gravity: 0.08,
+          alpha: 1,
+          decay: Math.random() * 0.025 + 0.02,
+          color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
+          size: Math.random() * 2.5 + 1.5,
+          trail: []
+        });
+      }
+    }
+
+    function updateAndDrawExplosions() {
+      // Легкое затухание кадра для эффекта шлейфа
+      ctx.fillStyle = "rgba(12, 3, 0, 0.25)";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.globalCompositeOperation = "lighter";
+
+      // Отрисовка вспышек
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
+        grad.addColorStop(0, `rgba(255, 255, 220, ${f.alpha})`);
+        grad.addColorStop(0.4, `rgba(255, 140, 0, ${f.alpha * 0.8})`);
+        grad.addColorStop(1, "rgba(255, 40, 0, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        f.radius += (f.maxRadius - f.radius) * 0.25;
+        f.alpha -= 0.08;
+        if (f.alpha <= 0) flashes.splice(i, 1);
+      }
+
+      // Отрисовка ударных волн
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        ctx.strokeStyle = `rgba(255, 180, 60, ${s.alpha})`;
+        ctx.lineWidth = s.lineWidth;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        s.radius += (s.maxRadius - s.radius) * 0.15;
+        s.alpha -= 0.035;
+        s.lineWidth *= 0.95;
+        if (s.alpha <= 0) shockwaves.splice(i, 1);
+      }
+
+      // Отрисовка искр со шлейфами
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 4) p.trail.shift();
+
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.trail.length > 1) {
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.lineWidth = p.size;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let j = 1; j < p.trail.length; j++) {
+            ctx.lineTo(p.trail[j].x, p.trail[j].y);
+          }
+          ctx.stroke();
+        }
+
+        if (p.alpha <= 0) particles.splice(i, 1);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      requestAnimationFrame(updateAndDrawExplosions);
+    }
+
+    updateAndDrawExplosions();
+
+    // Периодические мини-взрывы искр на фоне
+    let explosionTimer = setInterval(() => {
+      const rx = Math.random() * width;
+      const ry = Math.random() * height;
